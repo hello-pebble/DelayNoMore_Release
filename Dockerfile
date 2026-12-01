@@ -14,6 +14,8 @@ RUN npm run build
 FROM --platform=$BUILDPLATFORM gradle:8-jdk21 AS backend
 WORKDIR /app
 COPY backend/gradlew ./
+# Windows 체크아웃에서도 Linux 셸이 래퍼를 실행할 수 있게 보정한다.
+RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
 COPY backend/gradle gradle
 COPY backend/build.gradle backend/settings.gradle ./
 RUN ./gradlew dependencies --no-daemon || true
@@ -25,9 +27,14 @@ RUN ./gradlew bootJar --no-daemon
 
 # 3) 런타임
 FROM eclipse-temurin:21-jre-alpine
+ENV TZ=Asia/Seoul
+# 호스트 시간대는 컨테이너로 상속되지 않는다. date 명령과 JVM 모두 KST로 맞춘다.
+RUN apk add --no-cache tzdata \
+    && ln -snf /usr/share/zoneinfo/Asia/Seoul /etc/localtime \
+    && echo Asia/Seoul > /etc/timezone
 WORKDIR /app
 COPY --from=backend /app/build/libs/*.jar app.jar
 
 # OPENROUTER_API_KEY 를 주입하면 실제 AI 초안 생성, 미설정 시 프론트가 mock 폴백.
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Duser.timezone=Asia/Seoul", "-jar", "app.jar"]

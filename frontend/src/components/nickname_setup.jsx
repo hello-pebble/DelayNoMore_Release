@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { validateNickname } from '../nickname';
 
-// 닉네임 설정 화면 — 최초 진입 시 전체 화면 게이트로, "변경" 시 오버레이로 뜬다(App.jsx).
-// 닉네임은 화면에 보이는 표시 이름일 뿐 데이터 소유 키가 아니므로, 그 의미(데이터는 이 브라우저에
-// 귀속·다른 브라우저에선 별도 보관함)를 화면에서 명확히 안내한다.
+// 마이페이지의 닉네임 변경 오버레이. 표시 이름 변경은 데이터 소유권을 바꾸지 않는다.
 export default function NicknameSetup({ initialValue = '', onSubmit, onCancel }) {
   const [value, setValue] = useState(initialValue);
   const [error, setError] = useState('');
@@ -21,11 +19,10 @@ export default function NicknameSetup({ initialValue = '', onSubmit, onCancel })
   return (
     <div
       style={{
-        flex: 1,
+        width: '100%',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'var(--bg-panel)',
         padding: '16px'
       }}
     >
@@ -38,18 +35,31 @@ export default function NicknameSetup({ initialValue = '', onSubmit, onCancel })
           background: 'var(--bg-card)',
           border: '1px solid var(--border)',
           borderRadius: '12px',
-          padding: '28px 24px',
+          padding: '20px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '14px'
+          gap: '12px'
         }}
       >
-        <div style={{ fontSize: '18px', fontWeight: 700 }}>닉네임 설정</div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ fontSize: '18px', fontWeight: 700 }}>닉네임 변경</div>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              aria-label="닉네임 변경 닫기"
+              style={{
+                width: '40px', minHeight: '40px', padding: 0,
+                border: 'none', borderRadius: '8px', background: 'transparent',
+                color: 'var(--text-muted)', fontSize: '24px', cursor: 'pointer'
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          닉네임은 화면에 표시되는 이름이에요. 계획·회고 데이터는 이 브라우저에
-          귀속되어, 닉네임을 바꿔도 데이터는 그대로 유지됩니다. 다른 브라우저에서는
-          같은 닉네임을 써도 별도의 보관함이 됩니다 — 로그인 도입 전 임시 방식이라,
-          브라우저 데이터를 지우면 복구할 수 없어요.
+          닉네임을 바꿔도 계획·회고는 그대로 유지돼요.
         </div>
         <input
           value={value}
@@ -86,7 +96,7 @@ export default function NicknameSetup({ initialValue = '', onSubmit, onCancel })
               cursor: 'pointer'
             }}
           >
-            시작하기
+            저장하기
           </button>
           {onCancel && (
             <button
