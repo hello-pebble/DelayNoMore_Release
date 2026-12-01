@@ -22,8 +22,8 @@ import java.util.Map;
  * 특정 날짜(기본 오늘, KST)의 할 일과 완료 상태를 읽는다. "오늘 뭐 해야 해?", "어제 몇 개
  * 끝냈어?" 류 질문에 모델이 계획 원문을 추측하지 않고 실제 데이터를 인용하게 하는 도구.
  *
- * 날짜 기준은 반드시 {@link KstDates}를 쓴다 — 컨테이너 JVM은 UTC라 LocalDate.now()를 쓰면
- * KST 자정~오전 9시에 하루가 어긋난다(v0.8.1에서 잡은 결함과 같은 함정).
+ * 날짜 기준은 반드시 {@link KstDates}를 쓴다 — 기본 시간대가 UTC인 실행 환경에서도
+ * KST 자정~오전 9시에 하루가 어긋나지 않도록 한다(v0.8.1에서 잡은 결함과 같은 함정).
  */
 @Component
 @RequiredArgsConstructor

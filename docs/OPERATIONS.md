@@ -19,6 +19,27 @@
 
 ## 2. 운영 시작 전 필수 (P0)
 
+### 컨테이너·JVM 시간대 확인
+
+런타임 이미지의 시간대는 `Asia/Seoul`이다. Dockerfile에서 Alpine `tzdata`,
+`TZ`와 `/etc/localtime`을 설정하고 Java 실행 옵션에도 `-Duser.timezone=Asia/Seoul`을 지정한다.
+호스트의 시간대 설정은 컨테이너에 자동 상속되지 않는다. 서비스의 날짜 판정은 기존처럼
+`KstDates`의 명시적 한국 시간대를 사용한다.
+
+Dockerfile 변경 후에는 **새 이미지 빌드와 앱 컨테이너 재생성**이 필요하다.
+`docker restart`만으로는 반영되지 않는다. 기존 배포 절차를 따라 적용한 뒤 확인한다:
+
+```bash
+docker exec delaynomore date '+%Y-%m-%d %H:%M:%S %Z %z'
+# 기대: KST +0900, 현재 한국 날짜·시간
+docker exec delaynomore java -XshowSettings:properties -Duser.timezone=Asia/Seoul -version 2>&1 | grep user.timezone
+# 기대: user.timezone = Asia/Seoul (Dockerfile과 동일한 JVM 옵션 점검)
+docker inspect --format '{{json .Config.Entrypoint}}' delaynomore
+# 기대: ["java","-Duser.timezone=Asia/Seoul","-jar","app.jar"]
+```
+
+컨테이너 이름을 변경했다면 `delaynomore` 대신 실제 이름을 사용한다.
+
 ### 2-1. 업타임 감시 + 알림
 
 서버가 죽어도 지금은 아무도 모른다. 특히 챌린지 정산이 "목록 조회 시 lazy"라서

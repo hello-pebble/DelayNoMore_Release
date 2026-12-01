@@ -371,6 +371,8 @@ export default function App() {
             background: 'rgba(0, 0, 0, 0.4)',
             display: 'flex',
             justifyContent: 'center',
+            alignItems: 'center',
+            padding: '16px',
             zIndex: 40
           }}
         >
@@ -378,6 +380,9 @@ export default function App() {
             style={{
               width: '100%',
               maxWidth: '480px',
+              maxHeight: '85dvh',
+              borderRadius: '12px',
+              overflow: 'hidden',
               background: 'var(--bg-card)',
               display: 'flex',
               flexDirection: 'column'
@@ -394,23 +399,24 @@ export default function App() {
                 borderBottom: '1px solid var(--border)'
               }}
             >
+              <div style={{ fontSize: '16px', fontWeight: 700, flex: 1 }}>마이페이지</div>
               <button
                 type="button"
                 onClick={() => setMyPageOpen(false)}
-                aria-label="닫기"
+                aria-label="마이페이지 닫기"
                 style={{
-                  width: '32px',
-                  minHeight: '32px',
+                  width: '40px',
+                  padding: 0,
+                  minHeight: '40px',
                   background: 'transparent',
                   border: 'none',
-                  fontSize: '18px',
+                  fontSize: '24px',
                   cursor: 'pointer',
                   color: 'var(--text-muted)'
                 }}
               >
-                ←
+                ×
               </button>
-              <div style={{ fontSize: '16px', fontWeight: 700 }}>마이페이지</div>
             </div>
 
             <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 16px 28px' }}>
@@ -456,14 +462,28 @@ export default function App() {
 
               {/* 계정 — 비로그인이면 Google 로그인, 로그인 상태면 로그아웃. */}
               <div style={{ marginTop: '24px', borderTop: '1px solid var(--border)', paddingTop: '20px' }}>
-                {!auth && authConfig?.enabled && (
+                {!auth && (
                   <>
                     <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>계정으로 이어서 쓰기</div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '12px' }}>
                       로그인하면 지금 이 브라우저의 계획·회고·포인트가 계정으로 옮겨지고,
                       다른 기기에서도 같은 보관함이 열립니다.
                     </div>
-                    <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
+                    {authConfig?.enabled ? (
+                      <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: '44px' }} />
+                    ) : (
+                      <div>
+                        <button type="button" disabled style={{ width: '100%', padding: '12px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+                          Google 계정 연동하기
+                        </button>
+                        <div role="status" style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px', lineHeight: 1.6 }}>
+                          {authConfig === null ? 'Google 로그인 설정을 확인하고 있어요.' : '지금은 Google 로그인에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'}
+                        </div>
+                        <button type="button" onClick={async () => setAuthConfig(await fetchAuthConfig())} style={{ marginTop: '8px', padding: '8px 12px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--bg-card)', color: 'var(--text-main)', cursor: 'pointer' }}>
+                          로그인 연결 다시 확인
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
                 {auth && (
@@ -502,6 +522,7 @@ export default function App() {
             background: 'rgba(0, 0, 0, 0.4)',
             display: 'flex',
             justifyContent: 'center',
+            alignItems: 'center',
             zIndex: 50
           }}
         >
